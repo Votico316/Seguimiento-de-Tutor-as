@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { pathToFileURL } from "node:url";
 import { ErrorAplicacion } from "@/shared/errores/errores";
 import { rellenarControles, type FilasRepetidas } from "./controles-word";
 
@@ -42,18 +43,31 @@ export async function renderizar({
   return { nombre: `${nombre}.pdf`, mime: MIME.pdf, contenido: await docxAPdf(docx) };
 }
 
+/**
+ * Ruta de LibreOffice: SOFFICE_PATH (sin comillas alrededor, por si se
+ * copiaron al .env) o, si no está, la instalación estándar de cada sistema.
+ */
+function rutaSoffice(): string {
+  const configurada = process.env.SOFFICE_PATH?.trim().replace(/^(["'])(.*)\1$/, "$2");
+  if (configurada) return configurada;
+  return process.platform === "win32" ? "C:\\Program Files\\LibreOffice\\program\\soffice.exe" : "soffice";
+}
+
 /** Conversión DOCX → PDF con LibreOffice (soffice --headless). */
 export async function docxAPdf(docx: Buffer): Promise<Buffer> {
   const dir = await mkdtemp(path.join(tmpdir(), "awgst-"));
   try {
     const entrada = path.join(dir, "documento.docx");
     await writeFile(entrada, docx);
-    const soffice = process.env.SOFFICE_PATH || "soffice";
+    const soffice = rutaSoffice();
+    // Perfil temporal propio. Debe ser una URL file:/// válida: en Windows,
+    // "file://C:\Users\..." hace que LibreOffice diga que bootstrap.ini está dañado.
+    const perfil = pathToFileURL(path.join(dir, "perfil")).href;
     await new Promise<void>((resolve, reject) => {
       const proc = spawn(
         /* turbopackIgnore: true */ soffice,
-        [`-env:UserInstallation=file://${dir}/perfil`, "--headless", "--norestore", "--convert-to", "pdf", "--outdir", dir, entrada],
-        { stdio: "ignore", env: { ...process.env, HOME: dir } },
+        [`-env:UserInstallation=${perfil}`, "--headless", "--norestore", "--convert-to", "pdf", "--outdir", dir, entrada],
+        { stdio: "ignore", env: { ...process.env, HOME: dir }, windowsHide: true },
       );
       const limite = setTimeout(() => {
         proc.kill("SIGKILL");

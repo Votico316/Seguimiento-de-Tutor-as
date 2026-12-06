@@ -35,7 +35,7 @@ Copia `.env.example` como `.env.local`:
 ```bash
 NEXT_PUBLIC_SUPABASE_URL=https://TU-PROYECTO.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
-# SOFFICE_PATH=/usr/bin/soffice   # opcional, ruta de LibreOffice
+# SOFFICE_PATH=/usr/bin/soffice   # opcional. En Windows, si no se pone, usa C:\Program Files\LibreOffice\program\soffice.exe
 ```
 
 `.env.local` no se sube a GitHub.
