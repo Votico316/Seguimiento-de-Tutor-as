@@ -60,7 +60,7 @@ Cuentas de prueba (solo local), contraseña `Prueba123!`:
 | `tutor.b@awgst.test` | ISC 7.º B |
 | `tutor.c.deshabilitado@awgst.test` | deshabilitado, no puede entrar |
 
-Otros comandos: `npm run lint`, `npx tsc --noEmit`, `npm run build`.
+Otros comandos: `npm run lint`, `npm run typecheck` (genera los tipos de rutas y corre `tsc`), `npm run build`.
 Tipos de la base: `npx supabase gen types typescript --local --schema public > src/shared/auth/database.types.ts` (conserva el encabezado del archivo).
 
 ## Base de datos (`supabase/`)
