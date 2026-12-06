@@ -123,7 +123,8 @@ export function FichaForm({
   const grupoId = watch("grupoPeriodoId");
   const curp = watch("curp");
   const grupo = grupos.find((g) => g.id === grupoId);
-  const editables = alta || modificar;
+  // Sin alumno elegido, o con alumno pero sin la opción activada, la ficha es solo de consulta.
+  const editables = alta || (!!ficha && modificar);
 
   // Cotejo del documento con el destino que quedaría al guardar.
   const bloqueos = useMemo(() => {
@@ -144,12 +145,14 @@ export function FichaForm({
   }
 
   function alternarModificacion(activo: boolean) {
-    setValue("modificarAcademicos", activo);
-    if (!activo) {
-      setValue("matricula", original.matricula);
-      setValue("grupoPeriodoId", original.grupoPeriodoId);
-      clearErrors(["matricula", "grupoPeriodoId"]);
-    }
+    if (activo) return setValue("modificarAcademicos", true);
+    // Al desactivarla se descartan los cambios sin guardar y el documento elegido.
+    form.reset();
+    clearErrors();
+    setErrorGeneral(null);
+    setConflicto(false);
+    if (entradaArchivo.current) entradaArchivo.current.value = "";
+    void seleccionarArchivo(null);
   }
 
   async function seleccionarArchivo(f: File | null) {
@@ -309,6 +312,24 @@ export function FichaForm({
                 <SelectorAlumno id="alumnoPeriodoId" opciones={opciones} value={ficha?.alumnoPeriodoId ?? ""} />
               </Campo>
             </Campos>
+            {ficha ? (
+              <label className="mt-[13px] flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-field px-3.5 py-3 text-[13px]">
+                <input
+                  type="checkbox"
+                  className="mt-0.5 size-4 accent-[var(--color-brand)]"
+                  checked={modificar}
+                  onChange={(ev) => alternarModificacion(ev.target.checked)}
+                />
+                <span>
+                  <b className="block">Habilitar modificación de datos</b>
+                  <span className="text-muted">
+                    Actívalo para actualizar los datos del alumno o volver a subir su ficha. Carrera y semestre se toman del grupo, y el cambio de grupo es dentro del periodo actual.
+                  </span>
+                </span>
+              </label>
+            ) : (
+              <p className="mt-2 text-[13px] text-muted">Elige un alumno para consultar su ficha, o registra uno nuevo.</p>
+            )}
             <Separador />
           </>
         )}
@@ -316,16 +337,16 @@ export function FichaForm({
         <h2>Datos generales</h2>
         <Campos>
           <Campo etiqueta="Nombre completo *" htmlFor="nombreCompleto" completo error={e.nombreCompleto?.message} ayuda={ayudaDe("nombreCompleto")}>
-            <Entrada id="nombreCompleto" placeholder="Nombre(s) y apellidos" autoComplete="off" {...register("nombreCompleto")} aria-invalid={!!e.nombreCompleto} />
+            <Entrada id="nombreCompleto" placeholder="Nombre(s) y apellidos" autoComplete="off" readOnly={!editables} {...register("nombreCompleto")} aria-invalid={!!e.nombreCompleto} />
           </Campo>
           <Campo etiqueta="Correo electrónico" htmlFor="correo" error={e.correo?.message} ayuda={ayudaDe("correo")}>
-            <Entrada id="correo" type="email" placeholder="Correo" autoComplete="off" {...register("correo")} aria-invalid={!!e.correo} />
+            <Entrada id="correo" type="email" placeholder="Correo" autoComplete="off" readOnly={!editables} {...register("correo")} aria-invalid={!!e.correo} />
           </Campo>
           <Campo etiqueta="Teléfono" htmlFor="telefono" error={e.telefono?.message} ayuda={ayudaDe("telefono")}>
-            <Entrada id="telefono" type="tel" placeholder="Teléfono de contacto" autoComplete="off" {...register("telefono")} aria-invalid={!!e.telefono} />
+            <Entrada id="telefono" type="tel" placeholder="Teléfono de contacto" autoComplete="off" readOnly={!editables} {...register("telefono")} aria-invalid={!!e.telefono} />
           </Campo>
           <Campo etiqueta="CURP · opcional" htmlFor="curp" error={e.curp?.message} ayuda={ayudaDe("curp")}>
-            <Entrada id="curp" placeholder="Escriba la CURP" maxLength={18} className="uppercase" autoComplete="off" {...register("curp")} aria-invalid={!!e.curp} />
+            <Entrada id="curp" placeholder="Escriba la CURP" maxLength={18} className="uppercase" autoComplete="off" readOnly={!editables} {...register("curp")} aria-invalid={!!e.curp} />
           </Campo>
           <Campo
             etiqueta="Fecha de nacimiento · opcional"
@@ -333,38 +354,22 @@ export function FichaForm({
             error={e.fechaNacimiento?.message}
             ayuda={
               ayudaDe("fechaNacimiento") ??
-              (fechaCurp ? (
+              (fechaCurp && editables ? (
                 <button type="button" className="font-semibold text-brand hover:underline" onClick={() => setValue("fechaNacimiento", fechaCurp, { shouldDirty: true })}>
                   Usar la fecha de la CURP
                 </button>
               ) : undefined)
             }
           >
-            <Entrada id="fechaNacimiento" type="date" {...register("fechaNacimiento")} aria-invalid={!!e.fechaNacimiento} />
+            <Entrada id="fechaNacimiento" type="date" readOnly={!editables} {...register("fechaNacimiento")} aria-invalid={!!e.fechaNacimiento} />
           </Campo>
           <Campo etiqueta="Domicilio · opcional" htmlFor="domicilio" completo error={e.domicilio?.message} ayuda={ayudaDe("domicilio")}>
-            <Entrada id="domicilio" placeholder="Calle, número, colonia y municipio" autoComplete="off" {...register("domicilio")} aria-invalid={!!e.domicilio} />
+            <Entrada id="domicilio" placeholder="Calle, número, colonia y municipio" autoComplete="off" readOnly={!editables} {...register("domicilio")} aria-invalid={!!e.domicilio} />
           </Campo>
         </Campos>
 
         <Separador />
         <h2>Datos académicos</h2>
-        {!alta ? (
-          <label className="mb-[15px] flex cursor-pointer items-start gap-2.5 rounded-xl border border-line bg-field px-3.5 py-3 text-[13px]">
-            <input
-              type="checkbox"
-              className="mt-0.5 size-4 accent-[var(--color-brand)]"
-              checked={modificar}
-              onChange={(ev) => alternarModificacion(ev.target.checked)}
-            />
-            <span>
-              <b className="block">Habilitar modificación de datos académicos</b>
-              <span className="text-muted">
-                Úsalo solo si cambió la matrícula o el grupo del alumno. Carrera y semestre se toman del grupo, y el cambio de grupo es dentro del periodo actual.
-              </span>
-            </span>
-          </label>
-        ) : null}
         <Campos>
           <Campo
             etiqueta="Número de control o matrícula *"
@@ -413,7 +418,7 @@ export function FichaForm({
             <Entrada id="periodo" value={ficha?.periodoNombre ?? periodo?.nombre ?? ""} readOnly />
           </Campo>
           <Campo etiqueta="Promedio anterior · si aplica" htmlFor="promedioAnterior" error={e.promedioAnterior?.message} ayuda={ayudaDe("promedioAnterior")}>
-            <Entrada id="promedioAnterior" inputMode="decimal" placeholder="Escriba el promedio" {...register("promedioAnterior")} aria-invalid={!!e.promedioAnterior} />
+            <Entrada id="promedioAnterior" inputMode="decimal" placeholder="Escriba el promedio" readOnly={!editables} {...register("promedioAnterior")} aria-invalid={!!e.promedioAnterior} />
           </Campo>
         </Campos>
 
@@ -421,7 +426,8 @@ export function FichaForm({
         <h2>Documento de identificación</h2>
         <label
           className={cn(
-            "flex min-h-[74px] cursor-pointer items-center gap-3 rounded-xl border border-dashed border-[#c5cef8] bg-[#f8f9ff] px-4 py-3 hover:bg-[#f1f3ff]",
+            "flex min-h-[74px] items-center gap-3 rounded-xl border border-dashed border-[#c5cef8] bg-[#f8f9ff] px-4 py-3",
+            editables ? "cursor-pointer hover:bg-[#f1f3ff]" : "cursor-not-allowed opacity-60",
             analizando && "cursor-wait opacity-70",
           )}
         >
@@ -429,7 +435,13 @@ export function FichaForm({
           <span className="min-w-0">
             <b className="block truncate text-sm">{archivo ? archivo.name : "Seleccionar archivo"}</b>
             <small className="block text-[12px] text-muted">
-              {analizando ? "Leyendo el documento…" : "PDF o Word (.docx), máximo 10 MiB. Los datos del documento llenan el formulario para que los revises."}
+              {analizando
+                ? "Leyendo el documento…"
+                : editables
+                  ? "PDF o Word (.docx), máximo 10 MiB. Los datos del documento llenan el formulario para que los revises."
+                  : ficha
+                    ? "Habilita la modificación de datos para subir o reemplazar el documento."
+                    : "Elige un alumno o registra uno nuevo para subir su ficha."}
             </small>
           </span>
           <input
@@ -437,7 +449,7 @@ export function FichaForm({
             type="file"
             accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="sr-only"
-            disabled={analizando || pendiente}
+            disabled={!editables || analizando || pendiente}
             onChange={(ev) => void seleccionarArchivo(ev.target.files?.[0] ?? null)}
           />
         </label>
@@ -479,7 +491,7 @@ export function FichaForm({
             <span className="mt-1 block">
               {alta
                 ? "Corrige la matrícula o el grupo, o sube el documento correcto."
-                : "Selecciona el alumno correcto o sube otro documento. Si la matrícula o el grupo cambiaron, habilita la modificación de datos académicos y corrígelos."}
+                : "Selecciona el alumno correcto o sube otro documento. Si la matrícula o el grupo cambiaron, corrígelos en los datos académicos."}
             </span>
           </Aviso>
         ) : null}
@@ -504,7 +516,7 @@ export function FichaForm({
           <BotonEnlace variante="secundario" href="/inicio">
             Volver
           </BotonEnlace>
-          <Boton type="submit" disabled={pendiente || analizando || sinGrupos || (!alta && !ficha) || bloqueos.length > 0}>
+          <Boton type="submit" disabled={pendiente || analizando || sinGrupos || (!alta && (!ficha || !modificar)) || bloqueos.length > 0}>
             <Check aria-hidden="true" />
             {pendiente ? "Guardando…" : alta ? "Registrar alumno" : "Guardar ficha"}
           </Boton>
