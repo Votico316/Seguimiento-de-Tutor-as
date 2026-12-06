@@ -9,7 +9,7 @@ Los formatos oficiales en Word se llenan en el servidor y se convierten a PDF co
 | Historia | Pantalla | Qué hace |
 |---|---|---|
 | HU-01 Acceso | `/iniciar-sesion` | Correo y contraseña. Solo tutores habilitados. "Credenciales inválidas" si fallan. |
-| HU-02 Ficha | `/fichas` | Registra al alumno nuevo o actualiza su ficha. Captura manual o importación de PDF/Word (`docs/formatos/Ficha_de_Identificacion_HU02_AWGST.docx`). Casilla para habilitar la modificación de matrícula y grupo. |
+| HU-02 Ficha | `/fichas` | Registra al alumno nuevo o actualiza su ficha. Captura manual o importación de PDF/Word (`docs/formatos/Ficha_de_Identificacion_HU02_AWGST.docx`). Bloqueada hasta elegir alumno y activar "Habilitar modificación de datos". |
 | HU-03 Entrevista | `/entrevistas` | Cuestionario oficial, observaciones y diagnóstico. Descarga en PDF/Word. |
 | HU-04 Atención | `/atenciones` | Fecha, hora, motivo y acuerdos. |
 | HU-05 Seguimiento | `/seguimientos` | Avance y comentarios, historial con filtros por fecha y texto. |
@@ -111,6 +111,11 @@ Roman y Arial) y `render.yaml`.
 2. Variables: `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Render las pasa también al build,
    donde se incrustan en el código del navegador (por eso solo va la clave pública).
 3. Health check: `/api/salud`.
+
+## Documentación
+
+La documentación completa está en [`docs/`](docs/README.md): arquitectura, módulos, base de datos, documentos
+Word/PDF y operación.
 
 ## Estructura del código
 
