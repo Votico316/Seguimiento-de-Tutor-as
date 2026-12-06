@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+/* Paleta y medidas tomadas del prototipo visual de AWGST */
+@theme {
+  --color-ink: #172344;
+  --color-muted: #5c6982;
+  --color-soft: #f3f6fb;
+  --color-line: #e3e9f2;
+  --color-field: #dbe3ee;
+  --color-brand: #333fa8;
+  --color-brand-hover: #253184;
+  --color-brand2: #293688;
+  --color-lav: #eef0ff;
+  --color-dark: #192448;
+  --color-nav-active: #34457e;
+  --color-th: #f5f7fc;
+  --radius-card: 17px;
+  --font-sans: Arial, "Liberation Sans", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  body {
+    @apply bg-soft text-ink;
+    font: 15px/1.48 var(--font-sans);
+  }
+  h1 {
+    font-size: 34px;
+    line-height: 1.16;
+    letter-spacing: -1.4px;
+    font-weight: 700;
+  }
+  h2 {
+    font-size: 19px;
+    letter-spacing: -0.44px;
+    font-weight: 700;
+  }
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+  }
+  button:not(:disabled),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+  :where(button, a, input, textarea, select, [tabindex]):focus-visible {
+    outline: 3px solid #8a98ff;
+    outline-offset: 3px;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: #687892;
+  }
+  @media (max-width: 760px) {
+    h1 {
+      font-size: 29px;
+    }
+  }
+}
+
+@layer components {
+  /* Controles de formulario */
+  .control {
+    @apply w-full rounded-[9px] border border-field bg-white px-[11px] py-[9px] text-sm leading-[1.35] text-ink;
+    min-height: 41px;
+  }
+  .control:disabled,
+  .control[readonly] {
+    @apply bg-[#f6f8fc] text-[#44526e];
+  }
+  textarea.control {
+    min-height: 85px;
+    resize: vertical;
+  }
+  select.control {
+    appearance: none;
+    padding-right: 27px;
+    background:
+      linear-gradient(45deg, transparent 50%, #677795 50%) calc(100% - 15px) 17px/5px 5px no-repeat,
+      linear-gradient(135deg, #677795 50%, transparent 50%) calc(100% - 10px) 17px/5px 5px no-repeat,
+      #fff;
+  }
+  select.control:disabled {
+    background-color: #f6f8fc;
+  }
+  .control[aria-invalid="true"] {
+    @apply border-[#c0392b];
+  }
+
+  /* Encabezado de bienvenida (inicio) */
+  .hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    min-height: 195px;
+    background: linear-gradient(108deg, #263574 2%, #333991 61%, #5149a8 100%);
+    color: #fff;
+    padding: 29px 31px;
+    box-shadow: 0 9px 19px #2635741b;
+  }
+  .hero h1 {
+    font-size: 42px;
+    letter-spacing: -1.8px;
+  }
+  .hero-art {
+    position: absolute;
+    right: -15px;
+    top: 0;
+    width: 47%;
+    height: 100%;
+    z-index: 0;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 62% 55%, #a99cff38, transparent 70%);
+  }
+  .hero-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(#ffffff55 1px, transparent 1.5px);
+    background-size: 17px 17px;
+    mask-image: linear-gradient(90deg, transparent, #000 38%);
+  }
+  .orbit {
+    position: absolute;
+    left: 48%;
+    top: 52%;
+    width: 330px;
+    height: 330px;
+    border: 1px solid #dfe2ff49;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+  .orbit.two {
+    width: 255px;
+    height: 255px;
+  }
+  .orbit.three {
+    width: 175px;
+    height: 175px;
+  }
+  .hero-symbol {
+    position: absolute;
+    left: 48%;
+    top: 52%;
+    transform: translate(-50%, -50%) rotate(-9deg);
+    width: 93px;
+    height: 93px;
+    border: 1px solid #f0efff60;
+    border-radius: 25px;
+    background: #dcd5ff27;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 16px 35px #171b644f;
+    color: #f0eeff;
+  }
+  .spark {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    transform: rotate(45deg);
+    background: #ffda9e;
+    border-radius: 1px;
+    left: 24%;
+    top: 26%;
+  }
+  .spark.b {
+    width: 5px;
+    height: 5px;
+    left: 68%;
+    top: 72%;
+    background: #cfcbff;
+  }
+  @media (max-width: 760px) {
+    .hero {
+      min-height: 179px;
+      padding: 22px 17px;
+    }
+    .hero h1 {
+      font-size: 31px;
+    }
+    .hero-art {
+      opacity: 0.4;
+      right: -29px;
+    }
+    .hero-symbol {
+      width: 63px;
+      height: 63px;
+    }
+  }
+
+  /* Pantalla de acceso */
+  .login-left {
+    background: linear-gradient(145deg, #172448, #343e92);
+    color: #fff;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .login-left .orbit {
+    top: 82%;
+    left: 88%;
+    z-index: -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+  }
+}

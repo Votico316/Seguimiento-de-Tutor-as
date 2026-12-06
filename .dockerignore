@@ -1,0 +1,10 @@
+node_modules
+.next
+.git
+.env*
+!.env.example
+scripts/admin/.env.admin
+supabase/.temp
+supabase/.branches
+tsconfig.tsbuildinfo
+*.log
